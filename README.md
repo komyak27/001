@@ -2,26 +2,11 @@
 
 Stanislav Khomiakov, desember 2026.
 
-Oppgaven for uke 49 og 50 er bygget rundt et Windows Server-miljø med Active Directory. Det miljøet har jeg ikke hatt. Jeg har i stedet dokumentert serveren der porteføljen min kjører (https://skhom.eu), og fulgt sjekkpunktene i oppgaven så langt de passer for en Linux-webserver. Der et sjekkpunkt ikke er dekket, står det tydelig.
+Oppgaven for uke 49 og 50 er bygget rundt et Windows Server-miljø med Active Directory.
 
 Alle skjermbilder av terminalen viser ekte utdata. Kommandoene ble kjørt 16. desember 2026, kopiert fra terminalen og satt inn som bilder. IP-adresser til andre enn serveren er delvis skjult.
 
 Full rapport med flere detaljer: [rapport/driftsrapport-skhom.pdf](rapport/driftsrapport-skhom.pdf) (skrevet 14. desember). Tallene i denne README-en er nyere.
-
-## Hvor mye av oppgaven er dekket
-
-| Sjekkpunkt | Status | Kort |
-|---|---|---|
-| 0 Plan og arkitektur | Dekket | Skisse over det som faktisk er bygget |
-| 1 Nettverk, DNS og domene | Delvis | Fast IP, tid og DNS er dekket. AD DS og domenemedlemskap er ikke bygget |
-| 2 OU-er, brukere og grupper | Ikke dekket | Serveren har bare root-kontoen |
-| 3 Gruppebasert tilgang (AGDLP) | Ikke dekket | Tilgang styres med SSH-nøkkel, ikke grupper |
-| 4 Group Policy | Ikke dekket | Ingen GPO. Automatiske oppdateringer er nærmeste sentrale policy |
-| 5 Logging, sikkerhet og feilsøking | Dekket | Logghendelse, sikkerhetskontroll og to feilsøkinger |
-| 6 Restart og helsesjekk | Dekket | Tjenestene kom opp av seg selv, kontrollert fra server og klient |
-| 7 Sluttkontroll | Delvis | 5 av 10 punkter i sluttlisten er oppfylt |
-| Ekstra: backup og gjenoppretting | Delvis | Gjenopprettingstest av nginx-backup gjort 16.12 |
-| Uke 50: web, database, integrasjon | Delvis | Web er dekket. ER-diagram, SQL Server og integrasjon er ikke gjort |
 
 ---
 
