@@ -195,8 +195,105 @@ Ikke testet: å faktisk sette tilbake en gammel versjon på den levende siden. B
 
 ## Uke 50: web, database og integrasjon
 
-Webdelen er dekket av sjekkpunktene over: nginx i stedet for IIS, HTTPS, test fra server og klient. Det finnes en PostgreSQL-database på serveren, men den tilhører en annen app (OFC Events) og er ikke en del av dette prosjektet. ER-diagram for FjordTek, SQL Server og SQL-spørringer er ikke gjort.
+| Sjekkpunkt i prøveeksamen | Status |
+|---|---|
+| A Helsesjekk av uke 1-miljøet | Delvis: helsesjekken av serveren over. Domenedelen finnes ikke |
+| B ER-diagram fra kravspesifikasjonen | Dekket, med utvidet nivå (M:M) |
+| C IIS | Delvis: nginx i stedet for IIS, med HTTPS. Testet lokalt og fra klient |
+| D Database og SQL | Delvis: SQL-skript skrevet for SQL Server, kjørt og testet i SQLite. SQL Server er ikke installert |
+| E SQL Server over nettverket | Ikke dekket |
+| F Integrasjonsspor | Ikke dekket |
+| G Ukjent feilcase | Ikke dekket. Ingen lærer har laget en feil for meg. Feilsøkingene over er feil jeg fant selv |
+| H Restart og sluttkontroll | Delvis: gjelder serveren, ikke databasen |
+
+### Sjekkpunkt B: ER-diagram for FjordTek
+
+Filer: [database/fjordtek.dbml](database/fjordtek.dbml) (kan limes inn på dbdiagram.io) og bildet under.
+
+![ER-diagram](img/30-er-diagram.png)
+
+Slik ble kravene til tabeller:
+
+| Krav | Løsning i modellen |
+|---|---|
+| Navn, e-post og telefon til kunder | Tabellen `Kunde`. E-post er unik, telefon kan være tom |
+| Sak med tittel, beskrivelse, status og dato | Tabellen `Sak`. Status kan bare være Åpen, Under arbeid eller Lukket (CHECK) |
+| Hver sak hører til én kunde, en kunde kan ha flere saker | `Sak.KundeID` er fremmednøkkel til `Kunde.KundeID`, NOT NULL. Kunde 1 : N Sak |
+| Ansatte med navn, avdeling og e-post | Tabellen `Ansatt` |
+| En sak tildeles én ansatt, en ansatt kan ha flere saker | `Sak.AnsattID` er fremmednøkkel til `Ansatt.AnsattID`. Den kan være tom til saken er tildelt. Ansatt 1 : N Sak |
+| Vis åpne saker for en kunde, vis hvem som behandler en sak | Spørring 3.4 og 3.5 under |
+
+Utvidet nivå: jeg valgte at flere ansatte kan samarbeide om samme sak. Det er en M:M-relasjon. Den løses med koblingstabellen `SakSamarbeid`, der primærnøkkelen er paret (SakID, AnsattID). Samme ansatt kan derfor ikke legges til to ganger på samme sak. `Sak.AnsattID` beholdes som den som har ansvaret.
+
+Viktigste relasjon: Kunde 1 : N Sak. Hele systemet finnes for å følge opp kundenes saker. En sak uten kunde gir ingen mening, derfor er `KundeID` påkrevd. Testen i steg 5 viser at databasen avviser en sak med en kunde som ikke finnes.
+
+Personopplysninger: navn, e-post og telefon i `Kunde`, navn og e-post i `Ansatt`. `Beskrivelse` kan også inneholde personopplysninger, fordi det er fritekst. Kundene kan være bedrifter, men en enkeltperson som kunde er også mulig.
+
+Opplysning jeg bevisst ikke lagrer: personnummer. Systemet trenger det ikke for å følge opp en supportsak. Jeg lagrer heller ikke adresse eller fødselsdato. Det er dataminimering: det som ikke lagres, kan ikke lekke.
+
+### Sjekkpunkt D: database og SQL
+
+SQL Server er ikke installert på noen maskin jeg har tilgang til. Oppgaven sier at da skal man skrive SQL mot ER-modellen. Jeg har gjort det og gått ett steg videre: skriptet er kjørt i en ekte database (SQLite), så resultatene under er faktiske svar, ikke tenkte.
+
+- [database/fjordtek.sql](database/fjordtek.sql) er skrevet i T-SQL for SQL Server: `IDENTITY`, `NVARCHAR`, `GETDATE()` og `GO`.
+- [database/test-sqlite.mjs](database/test-sqlite.mjs) leser det samme skriptet, oversetter de få T-SQL-ordene til SQLite og kjører alt. Kjør det med `node database/test-sqlite.mjs` (Node 22 eller nyere).
+
+Forskjeller jeg vet om: SQLite sjekker typer svakere enn SQL Server, og fremmednøkler må slås på med `PRAGMA foreign_keys = ON`. Skriptet er ikke kjørt i SQL Server, så en T-SQL-feil som SQLite ikke ser, kan fortsatt finnes.
+
+Steg 2, tabellene:
+
+![Tabeller](img/sql-01-tabeller.png)
+
+Steg 3, testdata. Personene er oppdiktet. Kunde 1 har tre saker, sak 4 har ingen ansatt ennå.
+
+![Testdata](img/sql-02-testdata.png)
+
+Steg 4, spørringene.
+
+3.1 SELECT fra én tabell:
+
+![SELECT](img/sql-03-select.png)
+
+3.2 SELECT med WHERE, alle åpne saker:
+
+![WHERE](img/sql-04-where.png)
+
+3.3 INNER JOIN, saker med kundenavn. Tabellene `Sak` og `Kunde` kobles på `Sak.KundeID` (FK) = `Kunde.KundeID` (PK). Det er den samme streken som går fra Kunde til Sak i ER-diagrammet. Feltene kan kobles fordi fremmednøkkelen garanterer at hver `KundeID` i `Sak` finnes i `Kunde`.
+
+![JOIN](img/sql-05-join.png)
+
+3.4 Kravet «vis alle åpne saker for en bestemt kunde»:
+
+![Åpne saker for kunde](img/sql-06-aapne-saker-kunde.png)
+
+3.5 Kravet «vis hvilken ansatt som behandler en bestemt sak». Her bruker jeg LEFT JOIN, fordi sak 4 ikke har noen ansatt ennå. Med INNER JOIN ville sak 4 forsvunnet fra svaret.
+
+![Ansatt for sak](img/sql-07-ansatt-for-sak.png)
+
+3.6 Utvidet nivå: alle som jobber med sak 2, gjennom koblingstabellen.
+
+![M:M](img/sql-08-mm-samarbeid.png)
+
+3.7 Antall saker per kunde. Viser at kunde 1 har mer enn én sak.
+
+![Antall per kunde](img/sql-09-antall-per-kunde.png)
+
+Kontrollert UPDATE: SELECT, så UPDATE med WHERE, så SELECT igjen. Bare én rad ble endret. Uten WHERE ville alle seks sakene fått samme ansatt og status.
+
+![UPDATE](img/sql-10-update.png)
+
+Steg 5, kontroll. En sak med kunde 99 blir avvist, fordi kunde 99 ikke finnes. Fremmednøkkelen virker.
+
+![FK-test](img/sql-11-fk-test.png)
+
+Til slutt en sjekk av hver tabell: primærnøkler, fremmednøkler og antall rader stemmer med ER-diagrammet.
+
+![Kontroll](img/sql-12-kontroll.png)
+
+Tilgang med AD-gruppen (`CREATE LOGIN ... FROM WINDOWS`, `db_datareader`, `db_datawriter`) står nederst i skriptet som kommentar. Den krever Active Directory og SQL Server og er ikke kjørt.
+
+Webdelen er dekket av sjekkpunktene for uke 49 over: nginx i stedet for IIS, HTTPS, test fra server og klient. PostgreSQL-databasen på serveren tilhører en annen app (OFC Events) og er ikke brukt her.
 
 ## Bruk av KI
 
-Jeg brukte Claude (Anthropic) som assistent til å kjøre kontrollkommandoer, lage bildene av terminalutdata og skrive teksten. Alle tall og utdata kommer fra kommandoer som faktisk ble kjørt på serveren og klienten.
+Jeg brukte Claude (Anthropic) som assistent til å kjøre kontrollkommandoer, lage bildene av terminalutdata, tegne diagrammene, skrive SQL-skriptet og teksten. Alle tall og utdata kommer fra kommandoer som faktisk ble kjørt på serveren og klienten.

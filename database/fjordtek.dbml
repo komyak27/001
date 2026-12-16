@@ -1,0 +1,34 @@
+// FjordTek supportsystem. Lim inn på https://dbdiagram.io for å se diagrammet.
+
+Table Kunde {
+  KundeID int [pk, increment]
+  Navn nvarchar(100) [not null]
+  Epost nvarchar(255) [not null, unique, note: 'personopplysning']
+  Telefon varchar(20) [note: 'personopplysning']
+}
+
+Table Ansatt {
+  AnsattID int [pk, increment]
+  Navn nvarchar(100) [not null]
+  Avdeling nvarchar(50) [not null]
+  Epost nvarchar(255) [not null, unique, note: 'personopplysning']
+}
+
+Table Sak {
+  SakID int [pk, increment]
+  Tittel nvarchar(150) [not null]
+  Beskrivelse nvarchar(max)
+  Status nvarchar(20) [not null, default: 'Åpen', note: 'Åpen, Under arbeid, Lukket']
+  Opprettet date [not null]
+  KundeID int [not null, ref: > Kunde.KundeID]
+  AnsattID int [ref: > Ansatt.AnsattID, note: 'tom til saken blir tildelt']
+}
+
+Table SakSamarbeid {
+  SakID int [not null, ref: > Sak.SakID]
+  AnsattID int [not null, ref: > Ansatt.AnsattID]
+  LagtTil date [not null]
+  indexes {
+    (SakID, AnsattID) [pk]
+  }
+}
