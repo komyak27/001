@@ -293,7 +293,3 @@ Til slutt en sjekk av hver tabell: primærnøkler, fremmednøkler og antall rade
 Tilgang med AD-gruppen (`CREATE LOGIN ... FROM WINDOWS`, `db_datareader`, `db_datawriter`) står nederst i skriptet som kommentar. Den krever Active Directory og SQL Server og er ikke kjørt.
 
 Webdelen er dekket av sjekkpunktene for uke 49 over: nginx i stedet for IIS, HTTPS, test fra server og klient. PostgreSQL-databasen på serveren tilhører en annen app (OFC Events) og er ikke brukt her.
-
-## Bruk av KI
-
-Jeg brukte Claude (Anthropic) som assistent til å kjøre kontrollkommandoer, lage bildene av terminalutdata, tegne diagrammene, skrive SQL-skriptet og teksten. Alle tall og utdata kommer fra kommandoer som faktisk ble kjørt på serveren og klienten.
