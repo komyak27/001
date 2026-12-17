@@ -1,6 +1,6 @@
 # Prosjekt server: drift av skhom.eu
 
-Stanislav Khomiakov, desember 2026.
+Stas Khomchenko, desember 2026.
 
 Oppgaven for uke 49 og 50 er bygget rundt et Windows Server-miljø med Active Directory.
 
